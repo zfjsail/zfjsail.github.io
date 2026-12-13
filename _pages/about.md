@@ -29,6 +29,31 @@ I am looking for <u>highly-motivated</u> students to work with me on the area of
 
 ( <sup>*</sup> equal contribution; † corresponding authors)
 
+**What Makes a Good Deep Search? Rethinking Trajectory Construction, Agent Frameworks, and Evaluation Methodologies**    
+*Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining (**KDD**) 2027*  
+Shuhao Chen, **Fanjin Zhang†**, Yuanchun Wang, Jinkai Zhang, Ruyu Zhao, Jing Zhang, Juanzi Li, Jie Tang  
+[[code & data]](https://github.com/Jacko-chen/deepsearch)  
+
+**Aspect-Aware Residual Quantization with LLM Refinement for Scientific Taxonomy Generation**  
+*The 41st Annual AAAI Conference on Artificial Intelligence (**AAAI**) 2027*   
+Yunhe Pang, Yuyin Lu, **Fanjin Zhang†**, Ruyu Zhao, Yanghui Rao, Jie Tang  
+
+**ReproBoundary: How Reliably Can Coding Agents Reproduce AI Research Papers?**   
+*arXiv:2612.03381*   
+Suping Sun, Yelin Chen, **Fanjin Zhang†**, Shu Zhao, Jie Tang, Juanzi Li  
+[[pdf]](https://arxiv.org/pdf/2612.03381)  [[code & data]](https://reproboundary.github.io/)  
+
+**BuySideFlow: A Point-in-Time Benchmark for LLM Agents in Investment Research**  
+*arXiv:2611.12966*  
+Dong Bo, **Fanjin Zhang**, Ke Cheng, Xinxin Zhao, Xiaowei Su, Yang Wang, Jinghang Xu, Cuiping Li, Hong Chen, Jing Zhang  
+[[pdf]](https://arxiv.org/pdf/2611.12966)  [[code & data]](https://buysideflow.github.io/)  
+
+**RIDAR: Safeguarding Research Integrity in Autonomous Research Agents via Automated Detection and Runtime Intervention**  
+*arXiv:2610.31372*    
+Jiening Siow, Amy Xin, Junjie Wang, Ziyu Tang, Zijun Yao, Yunjia Qi, **Fanjin Zhang**, Lei Hou, Jie Tang, Juanzi Li  
+[[pdf]](https://arxiv.org/pdf/2610.31372)  [[code & data]](https://github.com/THU-KEG/RIDAR)  
+
+
 **RPC-Bench: A Fine-grained Benchmark for Research Paper Comprehension**  
 *The 64th Annual Meeting of the Association for Computational Linguistics (**ACL**) 2026*          
 Yelin Chen, **Fanjin Zhang†**, Suping Sun, Yunhe Pang, Yuanchun Wang, Jian Song, Xiaoyan Li, Lei Hou, Shu Zhao, Jie Tang, Juanzi Li  
@@ -52,7 +77,7 @@ Amy Xin, Jiening Siow, Junjie Wang, Zijun Yao, **Fanjin Zhang**, Jian Song, Lei 
 **SurveyReview: A Reviewer-Aligned Benchmark for Survey Evaluators.**   
 *Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining (**KDD**) 2026*     
 Yuheng Zhang<sup>*</sup>, Yuanchun Wang<sup>*</sup>, **Fanjin Zhang**<sup>*</sup>, Ruyu Zhao, Juanzi Li, Jie Tang, Jing Zhang.     
-[[pdf]](https://arxiv.org/abs/2608.07641) [[code & data]](https://surveyreview.github.io)      
+[[pdf]](https://arxiv.org/pdf/2608.07641) [[code & data]](https://surveyreview.github.io)      
 
 
 **Small Language Model Makes an Effective Long Text Extractor**     
@@ -152,7 +177,8 @@ Xiaotao Gu, Hong Yang, Jie Tang, Jing Zhang, **Fanjin Zhang**, Debing Liu, Wendy
 
 ## Service
 
-**PC Member**:   
+**PC Member**:  
+2027: KDD, WWW, AAAI, ACL ARR   
 2026: KDD  
 2025: KDD   
 2024: WSDM, AAAI, WWW, KDD  
