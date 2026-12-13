@@ -178,8 +178,8 @@ Xiaotao Gu, Hong Yang, Jie Tang, Jing Zhang, **Fanjin Zhang**, Debing Liu, Wendy
 ## Service
 
 **PC Member**:  
-2027: KDD, WWW, AAAI, ACL ARR   
-2026: KDD  
+2027: KDD, WWW, AAAI  
+2026: KDD, ACL ARR    
 2025: KDD   
 2024: WSDM, AAAI, WWW, KDD  
 2023: WSDM, AAAI   
@@ -194,7 +194,12 @@ Xiaotao Gu, Hong Yang, Jie Tang, Jing Zhang, **Fanjin Zhang**, Debing Liu, Wendy
   Nature Scientific Reports
 
 
-## Awards
+## Awards  
+(<span style="color: #D4A017;">★</span> indicates awards won by students under my supervision.*)  
+
+First Prize, Challenge Group, Advanced FinTech AI Competition (AFAC)<span style="color: #D4A017;">★</span>  (2026)  
+Best Technical Innovation Award, CSIG Agent Memory Challenge (Text Track)<span style="color: #D4A017;">★</span> (2026)    
+ICBS Frontiers of Science Award (2026)  
 National Postdoctoral Fellowship Program (Category B) (2024)   
 Excellent Graduate Student from Department of Computer Science and Technology, Tsinghua University (2023)   
 Alumnus Scholarship of Tsinghua University (2021 & 2019)  
