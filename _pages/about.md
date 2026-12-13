@@ -195,7 +195,7 @@ Xiaotao Gu, Hong Yang, Jie Tang, Jing Zhang, **Fanjin Zhang**, Debing Liu, Wendy
 
 
 ## Awards  
-(<span style="color: #D4A017;">★</span> indicates awards won by students under my supervision.*)  
+(<span style="color: #D4A017;">★</span> indicates awards won by students under my supervision.)  
 
 First Prize, Challenge Group, Advanced FinTech AI Competition (AFAC)<span style="color: #D4A017;">★</span>  (2026)  
 Best Technical Innovation Award, CSIG Agent Memory Challenge (Text Track)<span style="color: #D4A017;">★</span> (2026)    
