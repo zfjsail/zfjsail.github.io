@@ -35,8 +35,8 @@ Some examples:
 1. Fork this REPO and rename to `USERNAME.github.io`, where `USERNAME` is your github USERNAME.
 1. Configure the google scholar citation crawler:
     1. Find your google scholar ID in the url of your google scholar page (e.g., https://scholar.google.com/citations?user=SCHOLAR_ID), where `SCHOLAR_ID` is your google scholar ID.
-    1. Set GOOGLE_SCHOLAR_ID variable to your google scholar ID in `Settings -> Secrets -> Actions -> New repository secret` of the REPO website with `name=GOOGLE_SCHOLAR_ID` and `value=SCHOLAR_ID`.
-    1. Click the `Action` of the REPO website and enable the workflows by clicking *"I understand my workflows, go ahead and enable them"*. This GitHub Action will generate Google Scholar citation stats data (`gs_data.json` and `gs_data_shieldsio.json`) as static files in your Pages source branch. This action runs at 08:00 UTC every day and can also be triggered manually.
+    1. Under **Settings → Secrets and variables → Actions → New repository secret**, save the profile ID as `GOOGLE_SCHOLAR_ID`. Add your [SerpApi key](https://serpapi.com/manage-api-key) as a separate secret named `SERPAPI_KEY` to enable fallback.
+    1. Enable **Actions → Update Google Scholar Stats**. It runs daily at 08:00 UTC or manually via **Run workflow**. It tries Google Scholar directly for up to 60 seconds. Only if that fails or returns invalid data does it use the [SerpApi Google Scholar Author API](https://serpapi.com/google-scholar-author-api). If the fallback fails or its key is missing, the run fails and preserves the last published `gs_data.json` and `gs_data_shieldsio.json`.
 1. Generate favicon using [favicon-generator](https://redketchup.io/favicon-generator) and download all generated files to `REPO/images`.
 1. Modify the configuration of your homepage `_config.yml`:
     1. `title`: the title of your homepage

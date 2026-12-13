@@ -8,17 +8,8 @@
             '/google-scholar-stats/gs_data_shieldsio.json'
         ];
         var latestGsDataPaths = [
-            'https://raw.githubusercontent.com/' + gsRepository + '/google-scholar-stats/gs_data.json',
-            'https://raw.githubusercontent.com/' + gsRepository + '/google-scholar-stats/gs_data_shieldsio.json',
-            'https://raw.githubusercontent.com/' + gsRepository + '/google-scholar-stats/results/gs_data.json',
-            'https://raw.githubusercontent.com/' + gsRepository + '/google-scholar-stats/results/gs_data_shieldsio.json',
-            'https://cdn.jsdelivr.net/gh/' + gsRepository + '@google-scholar-stats/gs_data.json',
-            'https://cdn.jsdelivr.net/gh/' + gsRepository + '@google-scholar-stats/gs_data_shieldsio.json',
-            'https://cdn.jsdelivr.net/gh/' + gsRepository + '@google-scholar-stats/results/gs_data.json',
-            'https://cdn.jsdelivr.net/gh/' + gsRepository + '@google-scholar-stats/results/gs_data_shieldsio.json',
-            'https://cdn.jsdelivr.net/gh/' + gsRepository + '@main/google-scholar-stats/gs_data.json',
-            'https://raw.githubusercontent.com/' + gsRepository + '/main/google-scholar-stats/gs_data.json',
-            'https://raw.githubusercontent.com/' + gsRepository + '/main/gs_data.json'
+            'https://raw.githubusercontent.com/' + gsRepository + '/master/gs_data.json',
+            'https://cdn.jsdelivr.net/gh/' + gsRepository + '@master/gs_data.json'
         ];
         var gsDataPaths = localGsDataPaths.concat(latestGsDataPaths);
         var cacheKey = 'google-scholar-stats-cache-v1';
@@ -114,8 +105,8 @@
 
             var candidateUpdated = updatedTime(candidate);
             var currentUpdated = updatedTime(current);
-            if (candidateUpdated !== null && currentUpdated !== null && candidateUpdated > currentUpdated) {
-                return true;
+            if (candidateUpdated !== null && currentUpdated !== null) {
+                return candidateUpdated > currentUpdated;
             }
 
             var candidateCitation = citationNumber(candidate);

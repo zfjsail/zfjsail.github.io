@@ -1,111 +1,147 @@
-from scholarly import scholarly, ProxyGenerator
+import argparse
 import json
-from datetime import datetime
 import os
-import re
-import urllib.request
-import inspect
-
-try:
-    from fp.fp import FreeProxy
-except Exception:
-    FreeProxy = None
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import urlencode
+from urllib.request import urlopen
 
 
-def _to_int(value):
-    if value is None:
-        return None
-    if isinstance(value, (int, float)):
-        return int(value)
-    digits = re.sub(r"\D", "", str(value))
-    return int(digits) if digits else None
+def crawl(scholar_id):
+    # The fallback can run even if installing or importing scholarly failed.
+    from scholarly import scholarly
 
-
-def _fetch_citations_from_mirror(scholar_id):
-    if not scholar_id:
-        return None
-    profile_url = f"https://scholar.google.com/citations?user={scholar_id}&hl=en"
-    mirror_url = "https://r.jina.ai/http://scholar.google.com/citations?user={}&hl=en".format(scholar_id)
-    try:
-        with urllib.request.urlopen(mirror_url, timeout=20) as resp:
-            text = resp.read().decode("utf-8", errors="ignore")
-        m = re.search(r"Citations\s+([0-9,]+)", text, flags=re.IGNORECASE)
-        if not m:
-            return None
-        return _to_int(m.group(1))
-    except Exception:
-        return None
-
-
-scholar_id = os.environ.get("GOOGLE_SCHOLAR_ID")
-author = {}
-scholarly_error = None
-
-try:
-    if FreeProxy is not None:
-        sig = inspect.signature(FreeProxy.get_proxy_list)
-        if "repeat" in sig.parameters:
-            _orig_get_proxy_list = FreeProxy.get_proxy_list
-
-            def _compat_get_proxy_list(self, repeat=False):
-                return _orig_get_proxy_list(self, repeat)
-
-            FreeProxy.get_proxy_list = _compat_get_proxy_list
-
-    pg = ProxyGenerator()
-    pg.FreeProxies()
-    scholarly.use_proxy(pg)
-
+    scholarly.set_timeout(20)
+    scholarly.set_retries(2)
     author = scholarly.search_author_id(scholar_id)
-    scholarly.fill(author, sections=["basics", "indices", "counts", "publications"])
-except Exception as e:
-    scholarly_error = str(e)
-    author = {}
+    return scholarly.fill(author, sections=["basics", "indices", "counts", "publications"])
 
-author["updated"] = str(datetime.now())
-publications = author.get("publications", [])
-if isinstance(publications, list):
-    author["publications"] = {v.get("author_pub_id", str(i)): v for i, v in enumerate(publications)}
-elif isinstance(publications, dict):
+
+def serpapi_page(scholar_id, api_key, start):
+    params = urlencode({
+        "engine": "google_scholar_author",
+        "author_id": scholar_id,
+        "hl": "en",
+        "num": 100,
+        "start": start,
+        "api_key": api_key,
+    })
+    # The request URL contains the key. Never log it or the raw error body.
+    try:
+        with urlopen(f"https://serpapi.com/search.json?{params}", timeout=45) as response:
+            data = json.load(response)
+    except HTTPError as exc:
+        raise RuntimeError(f"SerpApi returned HTTP {exc.code}") from None
+    except (OSError, ValueError) as exc:
+        raise RuntimeError(f"SerpApi request failed ({type(exc).__name__})") from None
+
+    if "error" in data or data.get("search_metadata", {}).get("status", "Success") != "Success":
+        raise ValueError("SerpApi search failed. Check the key and remaining quota.")
+    if data.get("search_parameters", {}).get("author_id", scholar_id) != scholar_id:
+        raise ValueError("SerpApi returned a different author")
+    return data
+
+
+def parse_count(value):
+    if isinstance(value, str):
+        value = value.replace(",", "").strip()
+        if value.isdecimal():
+            return int(value)
+    if type(value) is not int or value < 0:
+        raise ValueError("Invalid citation count")
+    return value
+
+
+def crawl_serpapi(scholar_id, api_key):
+    page = serpapi_page(scholar_id, api_key, 0)
+    profile = page["author"]
+    stats = page["cited_by"]
+    metrics = {key: values for row in stats["table"] for key, values in row.items()}
+    author = {
+        "scholar_id": scholar_id,
+        "source": "SERPAPI",
+        "name": profile["name"],
+        "affiliation": profile.get("affiliations", ""),
+        "interests": [item["title"] for item in profile.get("interests", [])],
+        "homepage": profile.get("website", ""),
+        "url_picture": profile.get("thumbnail", ""),
+        "cites_per_year": {
+            str(row["year"]): parse_count(row["citations"]) for row in stats.get("graph", [])
+        },
+        "publications": serpapi_publications(page, scholar_id, api_key),
+    }
+    for key, field in (("citations", "citedby"), ("h_index", "hindex"), ("i10_index", "i10index")):
+        for period, value in metrics.get(key, {}).items():
+            if period == "all":
+                author[field] = parse_count(value)
+            elif period.startswith("since_"):
+                author[field + "5y"] = parse_count(value)
+    return author
+
+
+def serpapi_publications(page, scholar_id, api_key):
+    start = 0
+    while True:
+        articles = page["articles"]
+        if not articles:
+            raise ValueError("SerpApi returned an empty publication page")
+        for article in articles:
+            citations = (article.get("cited_by") or {}).get("value")
+            yield {
+                "author_pub_id": article["citation_id"],
+                "bib": {"title": article["title"], "pub_year": str(article.get("year") or "")},
+                "num_citations": 0 if citations is None else citations,
+            }
+        if not page.get("serpapi_pagination", {}).get("next"):
+            return
+        # Rebuild the request with the same host and parameters for every page.
+        start += len(articles)
+        page = serpapi_page(scholar_id, api_key, start)
+
+
+def prepare_stats(author, scholar_id):
+    if not author.get("name") or author["scholar_id"] != scholar_id:
+        raise ValueError("Invalid Scholar profile")
+    citedby = parse_count(author.get("citedby"))
+    publications = {}
+    for paper in author["publications"]:
+        paper_id = paper["author_pub_id"]
+        if not paper_id.startswith(scholar_id + ":") or paper_id in publications:
+            raise ValueError("Invalid or duplicate publication ID")
+        paper["num_citations"] = parse_count(paper["num_citations"])
+        publications[paper_id] = paper
+    if not publications:
+        raise ValueError("No publications returned")
+
     author["publications"] = publications
-else:
-    author["publications"] = {}
-
-raw_citedby = author.get("citedby")
-citedby = _to_int(raw_citedby)
-pub_citedby = sum((_to_int(v.get("num_citations")) or 0) for v in author["publications"].values())
-
-if isinstance(raw_citedby, str) and "+" in raw_citedby:
-    if pub_citedby > 0:
-        citedby = pub_citedby
-elif citedby is None and pub_citedby > 0:
-    citedby = pub_citedby
-
-if citedby is None:
-    mirror_citedby = _fetch_citations_from_mirror(scholar_id)
-    if mirror_citedby is not None:
-        citedby = mirror_citedby
-
-if citedby is not None:
     author["citedby"] = str(citedby)
-elif raw_citedby is not None:
-    author["citedby"] = str(raw_citedby)
-else:
-    author["citedby"] = "N/A"
+    author["updated"] = datetime.now(timezone.utc).isoformat()
+    return author
 
-if scholarly_error:
-    author["crawler_error"] = scholarly_error
 
-print(json.dumps(author, indent=2))
-os.makedirs("results", exist_ok=True)
-with open("results/gs_data.json", "w") as outfile:
-    json.dump(author, outfile, ensure_ascii=False)
+def main(argv=None, results=Path("results")):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--serpapi", action="store_true", help="Use the SerpApi fallback")
+    args = parser.parse_args(argv)
+    scholar_id = os.environ.get("GOOGLE_SCHOLAR_ID", "").strip()
+    if not scholar_id:
+        raise SystemExit("GOOGLE_SCHOLAR_ID is required")
 
-shieldio_data = {
-    "schemaVersion": 1,
-    "label": "citations",
-    "message": f"{author['citedby']}",
-    "color": "9cf",
-}
-with open("results/gs_data_shieldsio.json", "w") as outfile:
-    json.dump(shieldio_data, outfile, ensure_ascii=False)
+    if args.serpapi:
+        api_key = os.environ.get("SERPAPI_KEY", "").strip()
+        if not api_key:
+            raise SystemExit("Direct fetch failed. Add SERPAPI_KEY to the repository's Actions secrets.")
+        author = crawl_serpapi(scholar_id, api_key)
+    else:
+        author = crawl(scholar_id)
+    author = prepare_stats(author, scholar_id)
+    shield = {"schemaVersion": 1, "label": "citations", "message": author["citedby"], "color": "9cf"}
+    results.mkdir(exist_ok=True)
+    for name, data in [("gs_data.json", author), ("gs_data_shieldsio.json", shield)]:
+        (results / name).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    print(f"{author['name']}: {author['citedby']} citations, {len(author['publications'])} publications")
+
+
+if __name__ == "__main__":
+    main()

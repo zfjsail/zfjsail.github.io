@@ -37,8 +37,8 @@ AcadHomepage
 1. Fork本仓库到`USERNAME/USERNAME.github.io`，其中`USERNAME`是你的github用户名。
 1. 配置谷歌学术引用爬虫：
     1. 在你的谷歌学术引用页面的url里找到你的谷歌学术ID：例如，在url https://scholar.google.com/citations?user=SCHOLAR_ID 中，`SCHOLAR_ID`部分即为你的谷歌学术ID。
-    1. 在github本仓库页面的`Settings -> Secrets -> Actions -> New repository secret`中，添加`GOOGLE_SCHOLAR_ID`变量：`name=GOOGLE_SCHOLAR_ID`、`value=SCHOLAR_ID`。
-    1. 在 GitHub 本仓库页面的 `Actions` 中启用 workflows。本 action 会在 Pages 源分支中生成谷歌学术引用统计静态文件（`gs_data.json` 和 `gs_data_shieldsio.json`），每天 08:00 UTC 定时运行，也可以手动触发。
+    1. 打开仓库的 **Settings → Secrets and variables → Actions → New repository secret**，将谷歌学术 ID 保存为 `GOOGLE_SCHOLAR_ID`。要启用备用查询，再将 [SerpApi 密钥](https://serpapi.com/manage-api-key) 单独保存为 `SERPAPI_KEY`。
+    1. 启用 **Actions → Update Google Scholar Stats**。工作流每天北京时间 16:00 定时运行，也可以点击 **Run workflow** 手动触发。工作流先直连谷歌学术，最多等待 60 秒。只有直连失败、超时或数据无效时，才会调用 [SerpApi 作者接口](https://serpapi.com/google-scholar-author-api)。如果此时缺少密钥或备用查询失败，工作流会报错并保留上次发布的 `gs_data.json` 和 `gs_data_shieldsio.json`。
 1. 使用 [favicon-generator](https://redketchup.io/favicon-generator)生成favicon（网页icon文件），并下载所有文件到`REPO/images`。
 1. 修改主页配置文件[_config.yml](../_config.yml):
     1. `title`: 主页标题
