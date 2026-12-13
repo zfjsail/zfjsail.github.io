@@ -21,7 +21,7 @@ I am looking for <u>highly-motivated</u> students to work with me on the area of
 
 <span style="font-size: 125%; font-weight: 700; color:red">What's New</span>
 
-- Supercharge your research with [AMiner Research Skills](https://github.com/AMinerOrg/aminer-research-skills) a growing collection of evidence-grounded skills for academic search, literature review, paper analysis, citation verification, and paper review.
+- Supercharge your research with [AMiner Research Skills](https://github.com/AMinerOrg/aminer-research-skills) [![GitHub Stars](https://img.shields.io/github/stars/AMinerOrg/aminer-research-skills?style=social)](https://github.com/AMinerOrg/aminer-research-skills) --- a growing collection of evidence-grounded skills for academic search, literature review, paper analysis, citation verification, and paper review.
 
 
 
